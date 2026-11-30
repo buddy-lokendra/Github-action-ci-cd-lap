@@ -32,9 +32,10 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/cicd-lab:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/cicd-lab:${{ github.sha }}
 
-  deploy:
-    needs: build-and-push
+   deploy:
+    needs: build-scan-push
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.0.3
@@ -43,7 +44,7 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/cicd-lab:latest
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/cicd-lab:${{ github.sha }}
             docker stop cicd-lab || true
             docker rm cicd-lab || true
-            docker run -d --name cicd-lab -p 80:3000 ${{ secrets.DOCKERHUB_USERNAME }}/cicd-lab:latest
+            docker run -d --name cicd-lab -p 80:3000 ${{ secrets.DOCKERHUB_USERNAME }}/cicd-lab:${{ github.sha }}
