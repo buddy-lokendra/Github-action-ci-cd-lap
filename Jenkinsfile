@@ -1,6 +1,6 @@
 pipeline {
   agent any
-  environment { IMAGE = "<tumhara-dockerhub-username>/node-cicd" }
+  environment { IMAGE = "lokendrapandit22/node-cicd" }
   stages {
     stage('Build') {
       steps { sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .' }
