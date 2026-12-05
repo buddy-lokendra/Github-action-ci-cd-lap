@@ -1,6 +1,9 @@
 pipeline {
   agent any
-  environment { IMAGE = "lokendrapandit22/node-cicd" }
+  environment {
+    IMAGE = "lokendrapandit22/node-cicd"
+    KUBECONFIG = "/var/lib/jenkins/.kube/config"
+  }
   stages {
     stage('Build') {
       steps { sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .' }
@@ -13,8 +16,17 @@ pipeline {
         }
       }
     }
-    stage('Deploy') {
-      steps { sh 'docker rm -f app || true; docker run -d --name app -p 80:3000 $IMAGE:latest' }
+    stage('Deploy to Kubernetes') {
+      steps {
+        sh '''
+          kubectl apply -f k8s/
+          kubectl set image deployment/node-app node-app=$IMAGE:$BUILD_NUMBER
+          kubectl rollout status deployment/node-app --timeout=120s
+        '''
+      }
     }
+  }
+  post {
+    failure { sh 'kubectl rollout undo deployment/node-app || true' }
   }
 }
