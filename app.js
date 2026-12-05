@@ -1,3 +1,4 @@
+process.exit(1);
 const http = require("http");
 const fs = require("fs");
 const os = require("os");
